@@ -1,0 +1,78 @@
+{% import "parts.html" as part with context %}
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+{% if page.kind == "missing" %}
+<meta name="robots" content="noindex">
+{% else %}
+<link rel="canonical" href="{{ site.url }}{{ page.url }}">
+<link rel="alternate" type="text/markdown" href="{{ md_path(page.url) }}" title="This page as Markdown">
+{% endif %}
+<link rel="describedby" type="text/plain" href="/llms.txt" title="llms.txt">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ page.title }}">
+<meta property="og:description" content="{{ page.description }}">
+<meta property="og:url" content="{{ site.url }}{{ page.url }}">
+<meta property="og:image" content="{{ site.url }}{{ asset('og.png') }}">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#4FB0E8">
+<link rel="icon" type="image/png" sizes="32x32" href="{{ asset('favicon-32.png') }}">
+<link rel="icon" type="image/png" sizes="96x96" href="{{ asset('favicon-96.png') }}">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&amp;family=Space+Grotesk:wght@500;600;700&amp;display=swap">
+<link rel="stylesheet" href="{{ asset('style.css') }}">
+<script src="{{ asset('arrive.js') }}" defer></script>
+<script src="{{ asset('star.js') }}" defer></script>
+{% if page.kind == "section" %}
+<script src="{{ asset('flag.js') }}" defer></script>
+{% endif %}
+<script src="{{ asset('anchors.js') }}" defer></script>
+<script type="application/ld+json">{{ json_ld }}</script>
+</head>
+<body>
+<a class="skip" href="#{{ page.section.key }}-panel">Skip to content</a>
+<div class="flag">
+  <header class="top">
+    <div class="triangle"></div>
+    {{ part.owner("h1" if page.kind == "section" else "p") }}
+    {% if site.tagline %}<p class="tagline"><abbr title="{{ site.role }}">{{ site.tagline }}</abbr></p>{% endif %}
+    {{ part.emblem() }}
+  </header>
+  <main class="stripes n{{ sections | length }}">
+    {% for s in sections %}
+    {% set open = s.key == page.section.key %}
+    <section class="stripe {{ loop.cycle('red', 'white') }}{{ ' open' if open }}" id="{{ s.key }}" aria-label="{{ s.nav }}"
+             data-url="{{ s.url }}" data-title="{{ site.name ~ ' · ' ~ site.role if s.url == '/' else s.nav ~ ' · ' ~ site.name }}">
+      <a class="tab" href="{{ s.url }}"{% if page.kind == "section" %} aria-controls="{{ s.key }}-panel" aria-expanded="{{ 'true' if open else 'false' }}"{% if open %} aria-current="page"{% endif %}{% endif %}>
+        <span class="label">{{ s.number }} · {{ s.nav }}</span>
+        <svg class="icon" aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/><path class="plus" d="M12 5v14"/></svg>
+      </a>
+      {% if open or page.kind == "section" %}
+      <div class="panel" id="{{ s.key }}-panel" tabindex="-1"{% if not open %} hidden="until-found"{% endif %}>
+        {# Closed stripes wait in a template, so a reader without scripts gets only the page it asked for. #}
+        {% if not open %}<template>{% endif %}
+        <div class="inner"{% if page.kind != "missing" %} data-path="{{ page.url if page.kind == 'project' else s.url }}"{% endif %}>
+          {% if page.kind == "project" %}
+          {{ part.project(page.project, s) }}
+          {% elif page.kind == "missing" %}
+          <h1 class="headline">This page took the day off.</h1>
+          <div class="prose"><p>There’s nothing at this address. <a href="/">Start from the beginning</a> or open any section.</p></div>
+          {% else %}
+          {{ part.section(s) }}
+          {% endif %}
+        </div>
+        {% if not open %}</template>{% endif %}
+      </div>
+      {% endif %}
+    </section>
+    {% endfor %}
+  </main>
+</div>
+{{ part.photo() }}
+</body>
+</html>

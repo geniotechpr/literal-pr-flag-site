@@ -1,0 +1,51 @@
+# Who the site is about, and the settings every page shares.
+# Edit the text after each colon. Lines that start with # are notes and are never published.
+# Everything here is made up. Cotorra de Ejemplo is a parrot who doesn't exist.
+
+name: Cotorra de Ejemplo
+short_name: Cotorra
+monogram: ""              # one to three letters. They show at the top of every page, and inside the star without a photo.
+photo: cotorra.png        # a square picture in content/images/, shown as a circle inside the star. Write its exact name here.
+photo_large: cotorra-large.png   # the whole picture, which opens when someone clicks the star
+photo_alt: A drawing of a Puerto Rican parrot on a branch. It is green with a red forehead, white rings around the eyes and blue wing feathers.
+photo_caption: A cotorra puertorriqueña. Your photo and caption go here.
+
+role: Example Person
+tagline: ""               # a few words at the top right of every page. Empty shows nothing.
+description: >-
+  Cotorra de Ejemplo is a made-up parrot who holds the place of your name in this website template.
+  The design is the Puerto Rican flag hung vertically and each stripe is a section you can open.
+
+url: https://example.com
+language: en
+location: Pueblo Inventado, Puerto Rico
+origin: a template
+languages:                # a language code, then the name to show
+  en: English
+  es: Español
+
+# Leave email empty to keep it off the site everywhere, including the files agents read.
+email: hello@example.com
+
+links:
+  - label: A profile
+    url: https://example.net/profile
+    show: true
+  - label: Another profile
+    url: https://example.org/profile
+    show: true
+
+# The sections, in order. Reorder this list to reorder the site. The flag has five stripes, so five sections match it best.
+# Each name is a file in content/sections/. The first one is the home page.
+# Taking one out removes it everywhere, with the projects under its headings. "career" also carries
+# the work history, so keep that name as it is.
+sections: [about, work, career, personal, contact]
+
+footer: "© {year} Cotorra de Ejemplo. For agents: [llms.txt](/llms.txt)"   # {year} is the year of the latest build
+
+agents:
+  # What AI crawlers may do with the site. Published in robots.txt.
+  content_signal: search=yes, ai-input=yes, ai-train=no
+  # Notes for AI agents, published in llms.txt.
+  notes:
+    - This is a template. Every person, place, number and story in it is made up.

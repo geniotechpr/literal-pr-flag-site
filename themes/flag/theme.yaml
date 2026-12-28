@@ -1,0 +1,4 @@
+# Outside hosts this design loads from. Everything else is blocked by the site's security policy.
+csp:
+  style-src: [https://fonts.googleapis.com]
+  font-src: [https://fonts.gstatic.com]

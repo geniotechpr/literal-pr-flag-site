@@ -1,0 +1,261 @@
+/* The Puerto Rican flag, hung vertically. Its triangle is the header and its stripes are the sections. */
+
+:root {
+  --red: #b8323a;
+  --blush: #fff4f2;
+  --sky: #4fb0e8;
+  --navy: #0b2545;
+  --ink: #121212;
+  --quiet: #565656;
+  --rule: rgb(0 0 0 / 0.12);
+  --display: "Space Grotesk", Inter, system-ui, sans-serif;
+  --text: Inter, system-ui, sans-serif;
+  --triangle: clamp(250px, 37.8svh, 340px);
+  --key: 120px;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: #fff; color: var(--ink); font: 400 18px/1.55 var(--text); }
+h1, h2, h3, h4, h5, p, ul, ol, dl, dd, figure { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--navy); outline-offset: 3px; border-radius: 2px; }
+code { font: 0.92em ui-monospace, "SF Mono", Menlo, monospace; }
+
+.skip { position: absolute; left: 8px; top: -60px; z-index: 9; padding: 8px 14px; background: var(--navy); color: #fff; }
+.skip:focus { top: 8px; }
+
+/* The flag */
+
+.flag { position: relative; container-type: inline-size; }
+.stripes { --n: 5; display: flex; min-height: 100svh; }
+/* How many stripes there are, so the open panel fits when you add or remove a section. */
+.n2 { --n: 2; } .n3 { --n: 3; } .n4 { --n: 4; } .n6 { --n: 6; } .n7 { --n: 7; } .n8 { --n: 8; }
+.stripe {
+  position: relative; flex: 1 1 0; min-width: 64px; overflow: clip;
+  background: #fff; color: var(--ink);
+  transition: flex-grow 0.55s cubic-bezier(0.2, 0.8, 0.2, 1), background-color 0.35s;
+}
+.stripe.red { background: var(--red); color: #fff; }
+.stripe.open { flex-grow: 9; color: var(--ink); }
+.stripe.red.open { background: var(--blush); }
+
+.tab {
+  position: sticky; top: 0; height: 100svh; padding-bottom: 40px;
+  display: flex; align-items: flex-end; justify-content: center; text-decoration: none;
+}
+.stripe.open > .tab { display: none; }
+.tab .label {
+  writing-mode: vertical-rl; transform: rotate(180deg); transition: transform 0.3s;
+  font: 600 22px/1.2 var(--display); letter-spacing: 0.02em; white-space: nowrap;
+}
+.tab:hover .label { transform: rotate(180deg) translateY(6px); }
+.tab:focus-visible { outline-offset: -6px; }
+.red > .tab:focus-visible { outline-color: #fff; }
+.tab .icon { display: none; }
+
+/* The panel keeps its final width while the stripe opens, so the text doesn't reflow. */
+.inner {
+  width: min(100cqw * 9 / (8 + var(--n)), 100cqw - 64px * (var(--n) - 1));
+  padding: calc(var(--triangle) + 40px) 56px 48px;
+  display: flex; flex-direction: column; align-items: flex-start; gap: 20px;
+}
+.arriving > .inner { animation: arrive 0.45s ease-out both; }
+@keyframes arrive { from { opacity: 0; } }
+
+.top { position: absolute; inset: 0 0 auto; height: var(--triangle); z-index: 2; pointer-events: none; color: var(--navy); }
+.top a { pointer-events: auto; text-decoration: none; }
+.triangle { position: absolute; inset: 0; background: var(--sky); clip-path: polygon(0 0, 100% 0, 50% 100%); }
+/* Inset enough to keep the text on the blue, inside the triangle's slope. */
+.name, .tagline { position: absolute; top: 22px; --inset: calc(6.5cqw + 14px); }
+.name, .tagline { font: 700 20px/1.2 var(--display); letter-spacing: 0.04em; }
+.name { left: var(--inset); }
+.tagline { right: var(--inset); }
+abbr { text-decoration: none; }
+.unseen { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.emblem {
+  position: absolute; left: 50%; top: 13.5%; height: 53%; aspect-ratio: 1; transform: translateX(-50%);
+}
+/* Only the star and the photo react to the mouse, not the empty corners around them. */
+.top a.emblem { pointer-events: none; cursor: zoom-in; }
+.emblem > * { pointer-events: auto; }
+.emblem:focus-visible { outline: none; }
+.emblem:focus-visible img { outline: 3px solid var(--navy); outline-offset: 2px; }
+.star {
+  height: 100%;
+  display: grid; place-items: center; background: #fff; color: var(--red);
+  font: 700 clamp(24px, 2.4svh + 8px, 32px)/1 var(--display); letter-spacing: -0.02em;
+  clip-path: polygon(50% 0%, 61.2% 34.5%, 97.6% 34.5%, 68.2% 55.9%, 79.4% 90.5%, 50% 69.1%, 20.6% 90.5%, 31.8% 55.9%, 2.4% 34.5%, 38.8% 34.5%);
+}
+/* With a photo, the star grows as far as the triangle allows. The largest circle that fits
+   inside this star is 38.2% of its width, so the photo stays just under that. It shares the
+   star's center, so it stays inside while the star spins. */
+.emblem:has(img) { top: 2%; height: min(88%, 30cqw); }
+.emblem img { position: absolute; inset: 32%; width: 36%; height: 36%; object-fit: cover; border-radius: 50%; }
+
+/* The whole photo, opened from the star */
+
+.photo {
+  width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0;
+  border: 0; background: none; color: #fff; cursor: zoom-out;
+}
+.photo[open] { display: grid; place-items: center; animation: arrive 0.25s ease-out; }
+.photo::backdrop { background: rgb(6 16 32 / 0.85); }
+.photo figure { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: auto; }
+.photo img { display: block; width: auto; height: auto; max-width: 90vw; max-height: 90dvh; }
+.photo figcaption { max-width: 90vw; font-size: 16px; line-height: 1.4; text-align: center; text-wrap: balance; }
+.photo button {
+  position: absolute; top: 12px; right: 12px; width: 44px; height: 44px; padding: 0;
+  display: grid; place-items: center; border: 0; border-radius: 50%; background: rgb(6 16 32 / 0.6); color: #fff; cursor: pointer;
+}
+.photo :focus-visible { outline-color: #fff; }
+html:has(.photo[open]) { overflow: hidden; }
+
+/* Inside a stripe */
+
+.eyebrow { font: 600 14px/1.4 var(--display); letter-spacing: 0.12em; text-transform: uppercase; color: var(--red); }
+.eyebrow a { text-decoration: none; }
+.eyebrow a:hover { text-decoration: underline; }
+.headline {
+  max-width: 640px; color: var(--red); text-wrap: balance;
+  font: 700 56px/1 var(--display); letter-spacing: -0.03em;
+}
+.headline.smaller { font-size: 46px; line-height: 1.04; margin-bottom: 18px; }
+.headline:focus, .panel:focus { outline: none; }
+.lead { max-width: 600px; font-size: 21px; line-height: 1.45; font-weight: 500; text-wrap: pretty; }
+/* Under a project's title. Normal text, because it runs to a few sentences. */
+.blurb { max-width: 600px; text-wrap: pretty; }
+.blurb + .rows { margin-top: 20px; }
+.prose { max-width: 600px; display: flex; flex-direction: column; gap: 14px; }
+.prose h2 { margin-top: 18px; font: 600 24px/1.2 var(--display); letter-spacing: -0.01em; }
+.prose h2:first-child { margin-top: 0; }
+.small { font-size: 14px; line-height: 1.5; color: var(--quiet); font-weight: 400; }
+.subhead { margin-top: 32px; font: 600 26px/1.2 var(--display); letter-spacing: -0.015em; color: var(--red); }
+/* Every section header has a line under it. In a list of rows it's the first row's own line, and here it's added for anything else. */
+.subhead + :not(.rows) { width: 100%; max-width: 720px; padding-top: 16px; border-top: 1px solid var(--rule); }
+.subhead + :not(.rows) > * { max-width: 600px; }
+
+/* The link icon after a header. It takes no room, so it never moves the words to another line. */
+.inner :is(h1, h2, h3, h4, h5) { width: fit-content; scroll-margin-top: 28px; }
+/* Near the end of a page a header can't scroll all the way up, so the one you came for lights up briefly. */
+.inner :target { border-radius: 2px; animation: landed 2.5s ease-out; }
+@keyframes landed { 0%, 40% { background: rgb(79 176 232 / 0.32); box-shadow: 0 0 0 6px rgb(79 176 232 / 0.32); } }
+.anchor { position: relative; display: inline-block; width: 0; height: 0; vertical-align: middle; color: var(--quiet); opacity: 0; pointer-events: none; transition: opacity 0.15s; }
+.anchor svg { position: absolute; left: 0; top: 0; width: 38px; height: 40px; padding: 10px 10px 10px 8px; transform: translateY(-50%); }
+:is(:hover, .picked) > .anchor, .anchor:focus-visible { opacity: 1; pointer-events: auto; }
+.anchor:hover { color: var(--red); }
+.anchor:focus-visible { outline: none; }
+.anchor:focus-visible svg { outline: 3px solid var(--navy); outline-offset: -4px; border-radius: 6px; }
+.toast {
+  position: fixed; left: 50%; bottom: 24px; z-index: 9; max-width: calc(100vw - 32px); padding: 10px 18px;
+  border-radius: 8px; background: var(--navy); color: #fff; font-size: 15px; overflow-wrap: anywhere;
+  transform: translateX(-50%); opacity: 0; visibility: hidden; transition: opacity 0.2s, visibility 0.2s;
+}
+.toast.shown { opacity: 1; visibility: visible; }
+
+.rows { width: 100%; max-width: 600px; margin-top: 8px; }
+.rows.wide { max-width: 720px; margin-top: 0; }
+article > .rows + .prose { margin-top: 28px; }
+.row {
+  display: grid; grid-template-columns: var(--key) minmax(0, 1fr); gap: 16px;
+  padding: 12px 0; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5;
+}
+.row dt, .row .key { color: var(--quiet); font-size: 15px; line-height: 1.6; }
+.row dt.value { color: var(--red); font-weight: 600; }
+.row dd { font-weight: 500; }
+.row div { display: flex; flex-direction: column; gap: 6px; }
+
+/* The projects, under their headings */
+.project { padding: 14px 0 16px; display: flex; flex-direction: column; gap: 4px; border-top: 1px solid var(--rule); font-size: 16px; line-height: 1.5; }
+.project > * { max-width: 640px; }
+.project .title { font: 600 18px/1.35 var(--text); }
+
+/* Work history */
+.jobs .row { grid-template-columns: 136px minmax(0, 1fr); padding: 20px 0 24px; }
+.jobs .key { text-wrap: balance; line-height: 1.5; padding-top: 3px; }
+.company { font: 600 22px/1.25 var(--display); letter-spacing: -0.01em; }
+.company + .small, .position + .small { margin-top: -4px; }
+.position, .roles li:first-child span:first-child { font-weight: 600; }
+.roles { margin: 4px 0 6px; }
+.roles li { padding: 5px 0; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 16px; border-top: 1px solid var(--rule); }
+.roles li:last-child { border-bottom: 1px solid var(--rule); }
+.numbers { margin: 10px 0 4px; display: grid; grid-template-columns: repeat(auto-fit, minmax(108px, 1fr)); gap: 14px 18px; font-size: 14px; line-height: 1.35; color: var(--quiet); }
+.numbers strong { display: block; margin-bottom: 2px; font: 700 20px/1.2 var(--display); color: var(--red); }
+.jobs h5 { margin: 10px 0 -4px; font: 600 16px/1.4 var(--text); }
+
+.tab[aria-expanded="true"] .plus { display: none; }
+.lessons { max-width: 600px; padding-left: 1.1em; list-style: disc; font-size: 17px; }
+.lessons li + li { margin-top: 6px; }
+.lessons ::marker { color: var(--red); }
+
+.next { width: 100%; max-width: 720px; margin-top: 28px; display: grid; grid-template-columns: 2fr 1fr; gap: 24px; border-top: 1px solid var(--rule); padding-top: 16px; }
+.next a { font-weight: 600; text-decoration: none; }
+.next a:hover { text-decoration: underline; }
+.next .small { display: block; }
+.foot { margin-top: 28px; font-size: 14px; color: var(--quiet); }
+
+@media (max-height: 860px) and (min-width: 761px) {
+  .name, .tagline { --inset: calc(9cqw + 12px); }
+}
+@media (max-width: 1100px) and (min-width: 761px) {
+  .inner { padding-inline: 36px; }
+  .headline { font-size: 44px; }
+  .headline.smaller { font-size: 38px; }
+}
+/* Phone: the flag stays vertical at the top, and the stripes become bands that open in place. */
+
+@media (max-width: 760px) {
+  :root { --triangle: 236px; --key: 96px; }
+  body { font-size: 16px; }
+  /* The stripes run on below the triangle's tip, where all five show at their full, equal width.
+     The white line keeps the red ones from running into the first band, which would make the white ones look thin. */
+  .top { --below: 20px; position: relative; height: calc(var(--triangle) + var(--below)); margin-bottom: 4px; background: linear-gradient(90deg, var(--red) 20%, #fff 20% 40%, var(--red) 40% 60%, #fff 60% 80%, var(--red) 80%); }
+  .triangle { bottom: var(--below); }
+  .name, .tagline { top: 14px; font-size: 18px; --inset: calc(7.6cqw + 8px); }
+  .emblem { top: 46px; height: 120px; }
+  .top:has(.emblem img) { --triangle: 280px; }
+  .emblem:has(img) { top: 14px; height: min(190px, 48cqw); }
+  .star { font-size: 24px; }
+
+  .stripes { flex-direction: column; min-height: 0; }
+  .stripe { flex: none; min-width: 0; transition: none; }
+  .stripe > .tab, .stripe.open > .tab { position: static; height: auto; min-height: 64px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; }
+  .stripe.red > .tab { background: var(--red); color: #fff; }
+  .tab .label, .tab:hover .label { writing-mode: horizontal-tb; transform: none; font-size: 20px; letter-spacing: 0; }
+  .tab[aria-controls] .icon { display: block; }
+
+  .inner { width: 100%; padding: 28px 20px 32px; gap: 14px; }
+  .eyebrow { display: none; }
+  .headline { font-size: 34px; line-height: 1.05; }
+  .headline.smaller { font-size: 30px; margin-bottom: 6px; }
+  .lead { font-size: 18px; }
+  .blurb { margin-top: 10px; }
+  .blurb + .rows { margin-top: 16px; }
+  .prose h2 { font-size: 21px; margin-top: 12px; }
+  .subhead { font-size: 23px; margin-top: 24px; }
+  .row { gap: 12px; padding: 10px 0; font-size: 15px; }
+  .row dt, .row .key { font-size: 14px; }
+  .project { font-size: 15px; }
+  .project .title { font-size: 17px; }
+  .jobs .row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .jobs .key { padding-top: 0; }
+  .company { font-size: 20px; }
+  .roles li { column-gap: 8px; }
+  .roles .small { font-size: 13px; line-height: 1.75; }
+  .numbers { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .lessons { font-size: 16px; }
+  .next { grid-template-columns: 1fr; gap: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+@media print {
+  .top, .tab, .foot, .next, .anchor, .toast { display: none !important; }
+  .stripe:not(.open) { display: none; }
+  .inner { width: 100%; padding: 0; }
+}

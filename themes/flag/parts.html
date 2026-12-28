@@ -1,0 +1,135 @@
+{% macro links() %}
+{%- for link in site.links %}<a href="{{ link.url }}" rel="me">{{ link.text or link.label }}</a>{% if not loop.last %} · {% endif %}{% endfor -%}
+{% endmacro %}
+
+{# The short name at the top. Screen readers and the tooltip get the full one. #}
+{# Without initials the header shows only the star, and the name is still there for screen readers and search engines. #}
+{% macro owner(tag) %}
+{% if site.monogram %}
+<{{ tag }} class="name"><a href="/" title="{{ site.name }}" aria-label="{{ site.monogram }}, {{ site.name }}">{{ site.monogram }}</a></{{ tag }}>
+{% else %}
+<{{ tag }} class="unseen">{{ site.name }}</{{ tag }}>
+{% endif %}
+{%- endmacro %}
+
+{# The star. With a large photo it's also the link that opens it. #}
+{% macro emblem() %}
+{% if site.photo and site.photo_large %}
+<a class="emblem" href="/images/{{ site.photo_large | urlencode }}" aria-haspopup="dialog">
+  <span class="star"></span>
+  <img src="/images/{{ site.photo | urlencode }}" alt="{{ site.name }}. Open the whole photo">
+</a>
+{% else %}
+<div class="emblem">
+  <div class="star">{% if not site.photo %}<span aria-hidden="true">{{ site.monogram }}</span>{% endif %}</div>
+  {% if site.photo %}<img src="/images/{{ site.photo | urlencode }}" alt="{{ site.name }}">{% endif %}
+</div>
+{% endif %}
+{% endmacro %}
+
+{% macro photo() %}
+{% if site.photo and site.photo_large %}
+<dialog class="photo" aria-label="Photo">
+  <figure>
+    <img src="/images/{{ site.photo_large | urlencode }}" alt="{{ site.photo_alt or site.name }}" loading="lazy">
+    {% if site.photo_caption %}<figcaption>{{ site.photo_caption | inline }}</figcaption>{% endif %}
+  </figure>
+  <button type="button" aria-label="Close"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+</dialog>
+{% endif %}
+{% endmacro %}
+
+{% macro foot() %}
+{% if site.footer %}<p class="foot">{{ site.footer | inline }}</p>{% endif %}
+{% endmacro %}
+
+{% macro section(s) %}
+<p class="eyebrow">{{ s.number }} · {{ s.nav }}</p>
+<h2 class="headline" tabindex="-1">{{ s.headline }}</h2>
+{% if s.lead %}<p class="lead">{{ s.lead | inline }}</p>{% endif %}
+<div class="prose">{{ s.body | md }}</div>
+{% if s.rows %}
+<dl class="rows">
+  {% for row in s.rows %}
+  <div class="row"><dt>{{ row.label }}</dt><dd>{% if row.links %}{{ links() }}{% else %}{{ row.text | inline }}{% endif %}</dd></div>
+  {% endfor %}
+</dl>
+{% endif %}
+{% if s.groups %}{{ project_list(s) }}{% endif %}
+{% if s.key == "career" %}{{ career(s) }}{% endif %}
+{{ foot() }}
+{% endmacro %}
+
+{% macro project_list(s) %}
+{% for group in s.groups %}
+<h3 class="subhead" id="{{ group.anchor }}">{{ group.title }}</h3>
+<ul class="rows wide">
+  {% for p in group.projects %}
+  <li class="project">
+    <h4 class="title"><a href="{{ p.url }}">{{ p.title }}</a></h4>
+    <p>{{ p.summary | inline }}</p>
+  </li>
+  {% endfor %}
+</ul>
+{% endfor %}
+{% endmacro %}
+
+{% macro jobs(title, anchor, list) %}
+{% if list %}
+<h3 class="subhead" id="{{ anchor }}">{{ title }}</h3>
+<ol class="rows wide jobs">
+  {% for job in list %}
+  <li class="row">
+    <span class="key">{{ job.dates }}</span>
+    <div>
+      <h4 class="company" id="{{ job.anchor }}">{% if job.url %}<a href="{{ job.url }}">{{ job.company }}</a>{% else %}{{ job.company }}{% endif %}</h4>
+      {% if job.title %}<p class="position">{{ job.title }}</p>{% endif %}
+      {% if job.note %}<p class="small">{{ job.note | inline }}</p>{% endif %}
+      {% if job.roles %}<ul class="roles">{% for role in job.roles %}<li><span>{{ role.title }}</span><span class="small">{{ role.dates }}</span></li>{% endfor %}</ul>{% endif %}
+      {% if job.text %}<p>{{ job.text | inline }}</p>{% endif %}
+      {% if job.metrics %}<ul class="numbers">{% for m in job.metrics %}<li><strong>{{ m.value }}</strong> {{ m.label | inline }}</li>{% endfor %}</ul>{% endif %}
+      {% for h in job.highlights %}
+      <h5 id="{{ h.anchor }}">{{ h.label }}</h5>
+      <p>{{ h.text | inline }}</p>
+      {% endfor %}
+    </div>
+  </li>
+  {% endfor %}
+</ol>
+{% endif %}
+{% endmacro %}
+
+{% macro career(s) %}
+{{ jobs(s.timeline_title, s.timeline_anchor, timeline | rejectattr("education") | list) }}
+{% if s.lessons %}
+<h3 class="subhead" id="{{ s.lessons_anchor }}">{{ s.lessons_title }}</h3>
+<ul class="lessons">{% for lesson in s.lessons %}<li>{{ lesson | inline }}</li>{% endfor %}</ul>
+{% endif %}
+{{ jobs(s.education_title, s.education_anchor, timeline | selectattr("education") | list) }}
+{% endmacro %}
+
+{# A project, in the section that lists it. #}
+{% macro project(p, s) %}
+{% set list = projects | selectattr("section", "equalto", s.key) | list %}
+{% set group = s.groups | selectattr("anchor", "equalto", p.group) | first %}
+<p class="eyebrow"><a href="{{ s.url }}">{{ s.number }} · {{ s.nav }}</a></p>
+<article>
+  <h1 class="headline smaller">{{ p.title }}</h1>
+  <p class="blurb">{{ p.summary | inline }}</p>
+  <dl class="rows">
+    <div class="row"><dt>{{ p.kind }}</dt><dd>{{ [p.role, p.year] | select | join(", ") | inline }}</dd></div>
+    {% for m in p.metrics %}<div class="row"><dt class="value">{{ m.value }}</dt><dd>{{ m.label | inline }}</dd></div>{% endfor %}
+    {% if p.tools %}<div class="row"><dt>Tools</dt><dd>{{ p.tools | join(", ") | inline }}</dd></div>{% endif %}
+    {% if p.link %}<div class="row"><dt>Link</dt><dd><a href="{{ p.link.url }}">{{ p.link.label }}</a></dd></div>{% endif %}
+  </dl>
+  <div class="prose">{{ p.body | md }}</div>
+</article>
+{% set at = namespace(i=0) %}
+{% for other in list %}{% if other.slug == p.slug %}{% set at.i = loop.index %}{% endif %}{% endfor %}
+{% set next = list[at.i % (list | length)] %}
+<nav class="next" aria-label="More projects">
+  {% if next.slug != p.slug %}<a href="{{ next.url }}"><span class="small">Next project</span>{{ next.title }}</a>{% endif %}
+  <a href="{{ s.url }}#{{ group.anchor }}"><span class="small">{{ "Or go" if next.slug != p.slug else "Go" }} back to</span>{{ group.title }}</a>
+</nav>
+{{ foot() }}
+{% endmacro %}

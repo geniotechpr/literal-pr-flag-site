@@ -1,0 +1,11 @@
+# The build stops if any of these patterns show up in a published file.
+# They are regular expressions, and upper or lower case doesn't matter.
+# Add your own for anything you never want online. Don't write secrets or private names here if the repo is public.
+
+block:
+  - pattern: '\btel:|\bwa\.me/|(?<![\w=/.-])(?:\+?1[ .-]?)?\(?\d{3}\)?[ .-]?\d{3}[ .-]?\d{4}\b'
+    why: This looks like a phone number
+  - pattern: '\[(check|todo|tbd|your|city|year|role|company)[^\]]*\](?!\()'
+    why: This is a placeholder or an internal note
+  - pattern: 'lorem ipsum'
+    why: This is placeholder text

@@ -1,0 +1,72 @@
+{# The smallest useful theme: every piece of content, no design. Copy this folder to start a new look. #}
+{% macro links() %}{% for link in site.links %}<a href="{{ link.url }}" rel="me">{{ link.text or link.label }}</a>{% if not loop.last %}, {% endif %}{% endfor %}{% endmacro %}
+<!doctype html>
+<html lang="{{ site.language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<meta name="description" content="{{ page.description }}">
+{% if page.kind != "missing" %}
+<link rel="canonical" href="{{ site.url }}{{ page.url }}">
+<link rel="alternate" type="text/markdown" href="{{ md_path(page.url) }}">
+{% endif %}
+<link rel="describedby" type="text/plain" href="/llms.txt">
+<link rel="stylesheet" href="{{ asset('style.css') }}">
+<script type="application/ld+json">{{ json_ld }}</script>
+</head>
+<body>
+<header>
+  {% if site.photo %}<img src="/images/{{ site.photo | urlencode }}" alt="{{ site.name }}" width="120">{% endif %}
+  <p><a href="/">{{ site.name }}</a>{% if site.tagline %}<br>{{ site.tagline }}{% endif %}</p>
+  <nav>{% for s in sections %}<a href="{{ s.url }}">{{ s.nav }}</a> {% endfor %}</nav>
+</header>
+<main>
+{% if page.kind == "missing" %}
+  <h1>Page not found</h1>
+{% elif page.kind == "project" %}
+  {% set p = page.project %}
+  <h1>{{ p.title }}</h1>
+  <p><b>{{ p.summary | inline }}</b></p>
+  <ul>
+    <li>{{ [p.kind, p.role, p.year] | select | join(". ") | inline }}</li>
+    {% for m in p.metrics %}<li><b>{{ m.value }}</b> {{ m.label | inline }}</li>{% endfor %}
+    {% if p.tools %}<li>Tools: {{ p.tools | join(", ") | inline }}</li>{% endif %}
+    {% if p.link %}<li><a href="{{ p.link.url }}">{{ p.link.label }}</a></li>{% endif %}
+  </ul>
+  {{ p.body | md }}
+{% else %}
+  {% set s = page.section %}
+  <h1>{{ s.headline }}</h1>
+  {% if s.lead %}<p><b>{{ s.lead | inline }}</b></p>{% endif %}
+  {{ s.body | md }}
+  <ul>{% for row in s.rows %}<li><b>{{ row.label }}</b>: {% if row.links %}{{ links() }}{% else %}{{ row.text | inline }}{% endif %}</li>{% endfor %}</ul>
+  {% for group in s.groups %}
+  <h2 id="{{ group.anchor }}">{{ group.title }}</h2>
+  {% for p in group.projects %}
+  <h3><a href="{{ p.url }}">{{ p.title }}</a></h3>
+  <p>{{ p.kind }}. {{ p.summary | inline }}</p>
+  {% endfor %}
+  {% endfor %}
+  {% if s.key == "career" %}
+  {% for title, anchor, jobs in [(s.timeline_title, s.timeline_anchor, timeline | rejectattr("education") | list), (s.education_title, s.education_anchor, timeline | selectattr("education") | list)] %}
+  {% if jobs %}<h2 id="{{ anchor }}">{{ title }}</h2>{% endif %}
+  {% for job in jobs %}
+  <h3 id="{{ job.anchor }}">{% if job.title %}{{ job.title }}, {% endif %}{% if job.url %}<a href="{{ job.url }}">{{ job.company }}</a>{% else %}{{ job.company }}{% endif %}</h3>
+  <p>{{ [job.dates, job.note] | select | join(". ") | inline }}</p>
+  <ul>{% for role in job.roles %}<li>{{ role.title }}, {{ role.dates }}</li>{% endfor %}</ul>
+  {% if job.text %}<p>{{ job.text | inline }}</p>{% endif %}
+  <ul>{% for m in job.metrics %}<li><b>{{ m.value }}</b> {{ m.label | inline }}</li>{% endfor %}</ul>
+  <ul>{% for h in job.highlights %}<li id="{{ h.anchor }}"><b>{{ h.label }}</b>: {{ h.text | inline }}</li>{% endfor %}</ul>
+  {% endfor %}
+  {% if loop.first and s.lessons %}
+  <h2 id="{{ s.lessons_anchor }}">{{ s.lessons_title }}</h2>
+  <ul>{% for lesson in s.lessons %}<li>{{ lesson | inline }}</li>{% endfor %}</ul>
+  {% endif %}
+  {% endfor %}
+  {% endif %}
+{% endif %}
+</main>
+{% if site.footer %}<footer><p>{{ site.footer | inline }}</p></footer>{% endif %}
+</body>
+</html>

@@ -1,0 +1,15 @@
+# Work history and education, newest first. All of it is made up.
+# Give a job a `title`, or a list of `roles` with a `title` and `dates` each if the title changed while you were there.
+# A job can also have `metrics` (a list with a `value` and a `label`) and `highlights` (a list with a `label`, an `anchor` and a `text`).
+# `anchor` is the end of a heading's link. Keep it when you reword the label.
+
+- dates: 2023 to now
+  title: Example Person
+  company: Compañía Inventada
+  url: https://example.org
+  text: One or two sentences about this job go here.
+
+- dates: 2019 to 2023
+  title: B.A. in Imaginary Studies
+  company: Universidad de Ejemplo
+  education: true
